@@ -19,7 +19,10 @@ from sklearn.decomposition import PCA
 import plotly.express as px
 
 import os
-os.chdir('/Users/mac/OIL-GAS-PRODUCTIVITY-ANALYSIS/data/raw')
+from pathlib import Path
+
+# data/raw sits two folders above this script, at the repository root.
+os.chdir(Path(__file__).resolve().parents[2] / 'data' / 'raw')
 # %%
 # Load and prepare original dataset
 original_df = pd.read_excel('all-years-states.xls')

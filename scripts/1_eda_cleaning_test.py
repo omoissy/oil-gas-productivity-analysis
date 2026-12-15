@@ -13,11 +13,10 @@ import plotly.express as px
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression, LinearRegression
-from sklearn.metrics import classification_report, confusion_matrix, mean_squared_error, r2_score, accuracy_score
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import classification_report, r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.decomposition import PCA
-from scipy import stats
 from mlxtend.frequent_patterns import apriori, association_rules
 import warnings
 warnings.filterwarnings("ignore")

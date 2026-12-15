@@ -7,16 +7,8 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
-import geopandas as gpd
 from scipy import stats
-from sklearn.cluster import KMeans, AgglomerativeClustering
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import train_test_split, cross_val_score
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
-from sklearn.decomposition import PCA
-import plotly.express as px
+from IPython.display import display
 
 import os
 from pathlib import Path

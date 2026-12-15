@@ -6,9 +6,7 @@ Group project (Team 3): analysis of oil and gas well productivity across U.S. st
 
 | File | What it is |
 | --- | --- |
-| `data/raw/all-years-states.xls` | Source spreadsheet. `EDA.py` reads this copy. |
-| `scripts/all-years-states.csv` | CSV the main scripts read: 37,312 rows, one per state, production year and rate class, covering 1919 to 2009 and 33 state codes. |
-| `scripts/all-years-states.xls` | A second copy of the spreadsheet, read by `1_eda_cleaning_test.py`. It is the same size as the `data/raw` copy but not byte-identical. |
+| `scripts/all-years-states.csv` | The data every script reads: 37,312 rows, one per state, production year and rate class, covering 1919 to 2009 and 33 state codes. |
 
 Columns: `state`, `prod_year`, `rate_class`, `num_oil_wells`, `oil_prod_BBL` (oil, barrels), `ADgas_prod_MCF` (associated gas, thousand cubic feet), `oil_wells_dayson` (oil well production days), `num_gas_wells`, `NAgas_prod_MCF` (non-associated gas, thousand cubic feet), `conden_prod_BBL` (condensate, barrels), `gas_wells_dayson`.
 
@@ -33,7 +31,7 @@ Python 3 with:
 
 ```bash
 pip install pandas numpy matplotlib seaborn scipy statsmodels scikit-learn plotly
-# also: xlrd for the .xls readers, mlxtend for 1_eda_cleaning_test.py, geopandas for EDA.py (imported at the top)
+# also: mlxtend for 1_eda_cleaning_test.py, geopandas for EDA.py (imported at the top)
 ```
 
 The scripts in `scripts/` open the data files by relative path, so run them from that folder:

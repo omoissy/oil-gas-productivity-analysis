@@ -21,11 +21,11 @@ import plotly.express as px
 import os
 from pathlib import Path
 
-# data/raw sits two folders above this script, at the repository root.
-os.chdir(Path(__file__).resolve().parents[2] / 'data' / 'raw')
+# The data file is in scripts/ at the repository root, two folders above this script.
+os.chdir(Path(__file__).resolve().parents[2] / 'scripts')
 # %%
 # Load and prepare original dataset
-original_df = pd.read_excel('all-years-states.xls')
+original_df = pd.read_csv('all-years-states.csv')
 
 # Create a working copy for analysis
 df = original_df.copy()

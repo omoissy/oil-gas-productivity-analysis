@@ -26,7 +26,7 @@ warnings.filterwarnings("ignore")
 # ====================
 # Node 2: Data Loading & Preprocessing
 # ====================
-df = pd.read_excel('all-years-states.xls')
+df = pd.read_csv('../../scripts/all-years-states.csv')
 df.columns = df.columns.str.strip().str.lower()
 df['oil_per_well'] = df['oil_prod_bbl'] / df['num_oil_wells']
 df['oil_per_well'].fillna(df['oil_per_well'].median(), inplace=True)

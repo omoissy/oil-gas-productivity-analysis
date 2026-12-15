@@ -22,7 +22,6 @@ The `.py` files are cell scripts (`#%%` markers) written for the VS Code interac
 | `scripts/1_eda_cleaning_test.py` | EDA, KMeans clustering with a PCA view, a random forest classifier for marginal wells, a linear regression for oil production, and association rules (mlxtend). Writes `processed_oil_well_data.csv` to the working directory. |
 | `scripts/Interactive-1.ipynb` | Notebook export of an interactive session over the same CSV. |
 | `oil-gas-productivity-analysis/scripts/EDA.py` | Exploratory script: inspection, missing values, distributions, temporal and correlation analysis, state and rate class breakdowns, outlier checks, and trends by rate class. |
-| `oil-gas-productivity-analysis/scripts/1_eda_cleaning_test.py` | Identical copy of `scripts/1_eda_cleaning_test.py`. |
 | `oil-gas-productivity-analysis/percentager.png` | Line chart of the share of marginal wells by state and year. |
 
 ## How to run

@@ -90,10 +90,15 @@ plt.show()
 # ====================
 # Node 7: Classification - Marginal Wells
 # ====================
+# Marginal means rate class 5 or below, and rate class is a bracket of production
+# per well-day (see rate_class.py), so production and production days give the
+# answer away. Predict it only from well counts and year, on rows that have
+# production days (the others are empty placeholders).
 df['high_marginal'] = (df['rate_class'] <= 5).astype(int)
-X_clf = df[features]
-y_clf = df['high_marginal']
-X_train, X_test, y_train, y_test = train_test_split(X_clf, y_clf, test_size=0.2, random_state=42)
+producing = df[(df['oil_wells_dayson'] > 0) | (df['gas_wells_dayson'] > 0)]
+X_clf = producing[['num_oil_wells', 'num_gas_wells', 'prod_year']]
+y_clf = producing['high_marginal']
+X_train, X_test, y_train, y_test = train_test_split(X_clf, y_clf, test_size=0.2, random_state=42, stratify=y_clf)
 rf_model = RandomForestClassifier(random_state=42)
 rf_model.fit(X_train, y_train)
 y_pred = rf_model.predict(X_test)

@@ -46,6 +46,7 @@ from sklearn.linear_model import LinearRegression
 import plotly.express as px
 import plotly.graph_objects as go
 import statsmodels.formula.api as smf
+from rate_class import rate_class
 
 
 #%%
@@ -721,19 +722,36 @@ plt.ylabel("Residuals")
 
 #%%
 # Task 3: Rate Class Prediction (Classification)
-# Drop irrelevant columns and define features/target
+# Rate class is EIA's bracket of production per well-day (see rate_class.py),
+# so the production and production-day columns give the answer away. Check the
+# rule first, then predict rate class only from what does not define it.
 
-# Features: All except state and year
-# Target: rate
+oil_rows = df[df['oil_wells_dayson'] > 0]
+gas_rows = df[df['gas_wells_dayson'] > 0]
+rule_matches = (
+    (rate_class(oil_rows['oil_production'], oil_rows['ADgas_production'], oil_rows['oil_wells_dayson'])
+     == oil_rows['rate']).sum()
+    + (rate_class(gas_rows['condensate_production'], gas_rows['NAgas_production'], gas_rows['gas_wells_dayson'])
+       == gas_rows['rate']).sum()
+)
+print(f"EIA rule gives the recorded rate class for {rule_matches:,} of {len(oil_rows) + len(gas_rows):,} "
+      "oil and gas well groups with production days.")
 
-X = df.drop(columns=['state', 'year', 'rate'])
-y = df['rate']
+# Rows with no production days are empty placeholders (every count is 0), so
+# their rate class carries no information. Leave them out.
+producing = df[(df['oil_wells_dayson'] > 0) | (df['gas_wells_dayson'] > 0)]
+numeric_features = ['year', 'oil_wells_count', 'gas_wells_count']
+X = producing[['state'] + numeric_features]
+y = producing['rate']
 
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
 
 clf_pipe = Pipeline([
-    ('scaler', StandardScaler()),
+    ('preprocessor', ColumnTransformer([
+        ('num', StandardScaler(), numeric_features),
+        ('cat', OneHotEncoder(handle_unknown='ignore'), ['state']),
+    ])),
     ('clf', RandomForestClassifier(n_estimators=100, random_state=42))
 ])
 

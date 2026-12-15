@@ -1,2 +1,5 @@
 .DS_Store
 *.xls
+__pycache__/
+.pytest_cache/
+.hypothesis/

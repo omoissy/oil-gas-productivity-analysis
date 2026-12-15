@@ -20,6 +20,7 @@ The `.py` files are cell scripts (`#%%` markers) written for the VS Code interac
 | `final.py` | Earlier, shorter version: ANOVA across states, a Pearson test of production against production days, a correlation plot, and a random forest with recursive feature elimination. |
 | `scripts/1_eda_cleaning_test.py` | EDA, KMeans clustering with a PCA view, a random forest classifier for marginal wells, a linear regression for oil production, and association rules (mlxtend). Writes `processed_oil_well_data.csv` to the working directory. |
 | `scripts/rate_class.py` | EIA rate class worked out from production per well-day. `tests/test_rate_class.py` checks it against every row with production days. |
+| `scripts/log_models.py` | Log-scale linear models for Task 1 (oil) and the first Task 2 model (gas). `tests/test_log_models.py` checks that their error beats predicting the mean. |
 | `scripts/Interactive-1.ipynb` | Notebook export of an interactive session over the same CSV. |
 | `oil-gas-productivity-analysis/scripts/EDA.py` | Exploratory script: inspection, missing values, distributions, temporal and correlation analysis, state and rate class breakdowns, outlier checks, and trends by rate class. |
 | `oil-gas-productivity-analysis/percentager.png` | Line chart of the share of marginal wells by state and year. |

@@ -42,10 +42,10 @@ from sklearn.feature_selection import RFE
 from sklearn.metrics import (mean_absolute_error, r2_score, 
                              confusion_matrix, 
                              classification_report)
-from sklearn.linear_model import LinearRegression
 import plotly.express as px
 import plotly.graph_objects as go
 import statsmodels.formula.api as smf
+from log_models import GAS_FEATURES, OIL_FEATURES, gas_model, oil_model, predict_volume
 from rate_class import rate_class
 
 
@@ -476,30 +476,24 @@ plt.show()
 # ====================
 # Task 1: Oil Production Prediction (Linear Regression)
 # ====================
-# Features: oil_wells_count, oil_wells_dayson, ADgas_production
-# Target: oil_production
+# Features: year, well counts, production days and non-associated gas.
+# Target: oil_production. oil_model works on a log scale on both sides;
+# rate is left out because it is worked out from production itself.
 
-# Prepare data
-X = df[['year', 'rate', 'oil_wells_count', 'NAgas_production', 'oil_wells_dayson', 'gas_wells_count', 'gas_wells_dayson']]
-y = np.log1p(df['oil_production'])  # Log transform for better performance
+X = df[OIL_FEATURES]
+y = np.log1p(df['oil_production'])
 
 # Split data
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-# Build pipeline
-oil_pipe = Pipeline([
-    ('scaler', StandardScaler()),
-    ('model', LinearRegression())
-])
-
 # Train and predict
-oil_pipe.fit(X_train, y_train)
+oil_pipe = oil_model().fit(X_train, y_train)
 preds = oil_pipe.predict(X_test)
 
 # Evaluate
 print("\nTask 1 - Oil Production Prediction:")
-print(f"R2 Score: {r2_score(y_test, preds):.3f}")
-print(f"MAE: {mean_absolute_error(np.expm1(y_test), np.expm1(preds)):,.0f} barrels")
+print(f"R2 Score (log scale): {r2_score(y_test, preds):.3f}")
+print(f"MAE: {mean_absolute_error(np.expm1(y_test), predict_volume(oil_pipe, X_test)):,.0f} barrels")
 
 # %%%%[markdown]
 # Oil Production Prediction -  Random forest
@@ -622,29 +616,23 @@ plt.ylabel("Residuals")
 # ====================
 # Task 2: NAgas Production Prediction (Linear Regression)
 # ====================
-# Features: gas_wells_count, gas_wells_dayson, condensate_production
-# Target: NAgas_production
+# Features: year, well counts, production days and oil production.
+# Target: NAgas_production, on a log scale on both sides as in Task 1.
 
-X = df[['year', 'rate', 'oil_wells_count', 'oil_production', 'oil_wells_dayson', 'gas_wells_count', 'gas_wells_dayson']]
-y = np.log1p(df['NAgas_production'])  # Log transform
+X = df[GAS_FEATURES]
+y = np.log1p(df['NAgas_production'])
 
 # Split data
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-# Build pipeline
-gas_pipe = Pipeline([
-    ('scaler', StandardScaler()),
-    ('model', LinearRegression())
-])
-
 # Train and predict
-gas_pipe.fit(X_train, y_train)
+gas_pipe = gas_model().fit(X_train, y_train)
 preds = gas_pipe.predict(X_test)
 
 # Evaluate
 print("\nTask 2 - NAgas Production Prediction:")
-print(f"R2 Score: {r2_score(y_test, preds):.3f}")
-print(f"MAE: {mean_absolute_error(np.expm1(y_test), np.expm1(preds)):,.0f} MCF")
+print(f"R2 Score (log scale): {r2_score(y_test, preds):.3f}")
+print(f"MAE: {mean_absolute_error(np.expm1(y_test), predict_volume(gas_pipe, X_test)):,.0f} MCF")
 
 
 # %%[markdown]

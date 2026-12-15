@@ -32,7 +32,6 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-import statsmodels.api as sm
 import scipy.stats as stats
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
@@ -41,13 +40,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestRegressor, RandomForestClassifier
 from sklearn.feature_selection import RFE
 from sklearn.metrics import (mean_absolute_error, r2_score, 
-                             accuracy_score, confusion_matrix, 
+                             confusion_matrix, 
                              classification_report)
 from sklearn.linear_model import LinearRegression
-from sklearn.decomposition import PCA
-from sklearn.cluster import KMeans
-from sklearn.compose import TransformedTargetRegressor
-from sklearn.metrics import r2_score
 import plotly.express as px
 import plotly.graph_objects as go
 import statsmodels.formula.api as smf

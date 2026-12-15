@@ -1,0 +1,4 @@
+# Pyflakes checks (unused and undefined names) and syntax errors.
+# Notebooks are checked too.
+[lint]
+select = ["E9", "F"]

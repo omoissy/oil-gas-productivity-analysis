@@ -28,9 +28,10 @@ The `.py` files are cell scripts (`#%%` markers) written for the VS Code interac
 Python 3 with:
 
 ```bash
-pip install pandas numpy matplotlib seaborn scipy statsmodels scikit-learn plotly
-# also: mlxtend for 1_eda_cleaning_test.py, geopandas for EDA.py (imported at the top)
+pip install -r requirements.txt
 ```
+
+Before pushing, run `ruff check .` (pip install ruff). CI runs the same check on every pull request.
 
 The scripts in `scripts/` open the data files by relative path, so run them from that folder:
 

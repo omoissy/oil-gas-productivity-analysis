@@ -38,6 +38,7 @@ from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestRegressor, RandomForestClassifier
+from sklearn.base import clone
 from sklearn.feature_selection import RFE
 from sklearn.metrics import (mean_absolute_error, r2_score, 
                              confusion_matrix, 
@@ -513,12 +514,14 @@ preprocessor = ColumnTransformer(
 
 model = RandomForestRegressor(n_estimators=100, random_state=42)
 
-rfe = RFE(estimator=model, n_features_to_select=5, step=1)
+rfe = RFE(estimator=clone(model), n_features_to_select=5, step=1)
 
+# Each step gets its own copy of the forest, so refitting one later in
+# this file cannot change the fitted pipeline.
 pipeline = Pipeline([
     ('preprocessor', preprocessor),
     ('feature_selection', rfe),
-    ('regressor', model)
+    ('regressor', clone(model))
 ])
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
@@ -566,8 +569,8 @@ X_test_selected = pipeline.named_steps['feature_selection'].transform(
     pipeline.named_steps['preprocessor'].transform(X_test)
 )
 
-model.fit(X_train_selected, y_train)
-y_pred = model.predict(X_test_selected)
+oil_rf = clone(model).fit(X_train_selected, y_train)
+y_pred = oil_rf.predict(X_test_selected)
 
 print(f"R2: {r2_score(y_test, y_pred)}")
 print(f"MAE: {mean_absolute_error(y_test, y_pred)} barrels")
@@ -577,9 +580,9 @@ print(f"MAE: {mean_absolute_error(y_test, y_pred)} barrels")
 # Reduce Overfitting
 # Log transformation of target variable
 y_train_log = np.log1p(y_train)
-model.fit(X_train_selected, y_train_log)  
+oil_rf_log = clone(model).fit(X_train_selected, y_train_log)
 
-y_pred_log = model.predict(X_test_selected)
+y_pred_log = oil_rf_log.predict(X_test_selected)
 y_pred = np.expm1(y_pred_log)  
 
 print(f"Manual R2: {r2_score(y_test, y_pred):.3f}")
@@ -592,9 +595,9 @@ print(f"Manual R2: {r2_score(y_test, y_pred):.3f}")
 upper_cap = y_train.quantile(0.99)
 y_train_capped = np.log1p(y_train.clip(upper=upper_cap))
 
-model.fit(X_train_selected, y_train_capped)
+oil_rf_capped = clone(model).fit(X_train_selected, y_train_capped)
 
-y_pred_log = model.predict(X_test_selected)
+y_pred_log = oil_rf_capped.predict(X_test_selected)
 
 y_pred = np.expm1(y_pred_log)  
 
@@ -663,30 +666,27 @@ print(f"MAE: {mean_absolute_error(np.expm1(y_test), np.expm1(preds)):,.0f} MCF")
 
 # %%[markdown]
 # Reduce Overfitting
-# Log transformation of target variable
-y_train_log = np.log1p(y_train)
-model.fit(X_train, y_train_log)  
+# The target is already log1p(NAgas_production), so score the forest in MCF.
+gas_rf = clone(gas_pipe).fit(X_train, y_train)
 
-y_pred_log = model.predict(X_test)
-y_pred = np.expm1(y_pred_log)  
+y_pred = np.expm1(gas_rf.predict(X_test))
+y_test_mcf = np.expm1(y_test)
 
-print(f"Manual R2: {r2_score(y_test, y_pred):.3f}")
+print(f"R2 in MCF: {r2_score(y_test_mcf, y_pred):.3f}")
 
 
 # %%[markdown]
 # Reduce Overfitting
 # Capping Extreme Outliers
 
-upper_cap = y_train.quantile(0.99)
-y_train_capped = np.log1p(y_train.clip(upper=upper_cap))
+# Capping the log target at its 99th percentile caps production there too.
+y_train_capped = y_train.clip(upper=y_train.quantile(0.99))
 
-model.fit(X_train, y_train_capped)
+gas_rf_capped = clone(gas_pipe).fit(X_train, y_train_capped)
 
-y_pred_log = model.predict(X_test)
+y_pred = np.expm1(gas_rf_capped.predict(X_test))
 
-y_pred = np.expm1(y_pred_log)  
-
-r2 = r2_score(y_test, y_pred)
+r2 = r2_score(y_test_mcf, y_pred)
 print(f"R2 Score: {r2:.3f}")
 
 
@@ -694,10 +694,10 @@ print(f"R2 Score: {r2:.3f}")
 # Reduce Overfitting
 # Plot Residuals
 
-residuals = y_test - y_pred
+residuals = y_test_mcf - y_pred
 plt.scatter(y_pred, residuals, alpha=0.3)
 plt.axhline(0, color='red')
-plt.xlabel("Predicted Gas Production")
+plt.xlabel("Predicted Gas Production (MCF)")
 plt.ylabel("Residuals")
 
 
